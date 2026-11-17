@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+tools/*.local.json
+tools/artifacts/
+tools/.browser-profile-*/
+
+# Documents and drafts stay local.
+docs/
+*.md
+*.doc
+*.docx
+*.pdf
+
+# Local configuration and generated files.
+.env
+.env.*
+*.local.*
+*.log
