@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_equipment_requester,Equipment requester,model_it_equipment_request,group_requester,1,1,1,1
+access_equipment_wizard_approver,Equipment approver wizard,model_it_equipment_wizard,group_approver,1,1,1,1
+access_equipment_wizard_officer,Equipment officer wizard,model_it_equipment_wizard,group_officer,1,1,1,1
