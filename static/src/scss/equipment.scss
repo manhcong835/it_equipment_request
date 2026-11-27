@@ -1,0 +1,20 @@
+.o_equipment_request {
+    --equipment-heading: var(--o-main-text-color, #0f172a);
+    --equipment-muted: var(--o-main-color-muted, #64748b);
+
+    .o_equipment_eyebrow {
+        display: block;
+        color: var(--equipment-muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        margin-bottom: 8px;
+    }
+    .oe_title h1 { color: var(--equipment-heading); }
+    .o_form_sheet { max-width: 1200px; }
+    .o_statusbar_buttons .btn { min-height: 44px; }
+}
+.o_equipment_kanban .o_kanban_record {
+    border-radius: 8px;
+    .o_kanban_record_title { line-height: 1.5; }
+}

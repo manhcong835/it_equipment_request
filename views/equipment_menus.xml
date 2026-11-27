@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_equipment_root" name="Equipment Desk" sequence="15" web_icon="it_equipment_request,static/description/icon.svg" groups="group_requester"/>
+    <menuitem id="menu_requests" name="Overview" parent="menu_equipment_root" action="action_requests" sequence="10"/>
+    <menuitem id="menu_my_requests" name="My requests" parent="menu_equipment_root" action="action_my_requests" sequence="20"/>
+    <menuitem id="menu_approvals" name="To approve" parent="menu_equipment_root" action="action_approvals" groups="group_approver" sequence="30"/>
+    <menuitem id="menu_operations" name="Handover queue" parent="menu_equipment_root" action="action_operations" groups="group_officer" sequence="40"/>
+    <menuitem id="menu_reporting" name="Analysis" parent="menu_equipment_root" action="action_reporting" groups="group_approver,group_officer" sequence="50"/>
+    <menuitem id="menu_products" name="Equipment catalog" parent="menu_equipment_root" action="action_equipment_products" groups="group_officer" sequence="60"/>
+</odoo>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_product_equipment" model="ir.ui.view">
+        <field name="name">product.template.equipment</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_only_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='categ_id']" position="after">
+                <field name="is_it_equipment" groups="it_equipment_request.group_officer"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="action_equipment_products" model="ir.actions.act_window">
+        <field name="name">Equipment catalog</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('is_it_equipment', '=', True)]</field>
+        <field name="context">{'default_is_it_equipment': True, 'default_is_storable': True, 'default_tracking': 'serial'}</field>
+    </record>
+</odoo>

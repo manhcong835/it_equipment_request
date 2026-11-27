@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_request_search" model="ir.ui.view">
+        <field name="name">it.equipment.request.search</field>
+        <field name="model">it.equipment.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="requester_id"/>
+                <field name="product_id"/>
+                <field name="serial_number"/>
+                <field name="external_ref"/>
+                <filter name="mine" string="My requests" domain="[('requester_id', '=', uid)]"/>
+                <filter name="to_approve" string="To approve" domain="[('approver_id', '=', uid), ('state', '=', 'submitted')]"/>
+                <filter name="ready" string="Ready for handover" domain="[('state', '=', 'approved')]"/>
+                <filter name="in_use" string="In use" domain="[('state', 'in', ['issued', 'received'])]"/>
+                <separator/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="needed_date" string="Needed by" date="required_date"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="by_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="by_product" string="Equipment" context="{'group_by': 'product_id'}"/>
+                    <filter name="by_month" string="Request month" context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_request_list" model="ir.ui.view">
+        <field name="name">it.equipment.request.list</field>
+        <field name="model">it.equipment.request</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overdue" decoration-muted="state in ('cancelled', 'rejected')">
+                <field name="priority" widget="priority"/>
+                <field name="name"/>
+                <field name="requester_id" widget="many2one_avatar_user"/>
+                <field name="department_id" optional="show"/>
+                <field name="product_id"/>
+                <field name="required_date"/>
+                <field name="serial_number" optional="hide"/>
+                <field name="approver_id" optional="hide"/>
+                <field name="is_overdue" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'" decoration-warning="state in ('approved', 'issued')" decoration-success="state in ('received', 'returned')"/>
+                <field name="activity_ids" widget="list_activity"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_request_kanban" model="ir.ui.view">
+        <field name="name">it.equipment.request.kanban</field>
+        <field name="model">it.equipment.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false" quick_create="false" class="o_equipment_kanban">
+                <field name="state"/>
+                <field name="is_overdue"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <field name="name" class="fw-bold"/>
+                            <field name="priority" widget="priority"/>
+                        </div>
+                        <field name="product_id" class="fs-5 fw-semibold mb-2"/>
+                        <div class="text-muted"><field name="requester_id"/></div>
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <span><span class="text-muted">Needed by </span><field name="required_date"/></span>
+                            <span t-if="record.is_overdue.raw_value" class="badge text-bg-danger">Overdue</span>
+                        </div>
+                        <footer class="mt-2"><field name="activity_ids" widget="kanban_activity"/></footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_request_form" model="ir.ui.view">
+        <field name="name">it.equipment.request.form</field>
+        <field name="model">it.equipment.request</field>
+        <field name="arch" type="xml">
+            <form string="Equipment request" class="o_equipment_request" duplicate="false">
+                <header>
+                    <button name="action_submit" type="object" string="Submit request" class="btn-primary" invisible="state != 'draft' or not is_requester"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted' or not can_approve" groups="it_equipment_request.group_approver"/>
+                    <button name="action_open_wizard" type="object" string="Reject" context="{'equipment_operation': 'reject'}" invisible="state != 'submitted' or not can_approve" groups="it_equipment_request.group_approver"/>
+                    <button name="action_open_wizard" type="object" string="Hand over" class="btn-primary" context="{'equipment_operation': 'issue'}" invisible="state != 'approved'" groups="it_equipment_request.group_officer"/>
+                    <button name="action_acknowledge" type="object" string="Confirm receipt" class="btn-primary" invisible="state != 'issued' or not is_requester"/>
+                    <button name="action_open_wizard" type="object" string="Recover equipment" context="{'equipment_operation': 'return'}" invisible="state not in ('issued', 'received')" groups="it_equipment_request.group_officer"/>
+                    <button name="action_cancel" type="object" string="Cancel request" confirm="Cancel this equipment request?" invisible="state not in ('draft', 'submitted') or not is_requester"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,issued,received,returned"/>
+                </header>
+                <sheet>
+                    <field name="can_approve" invisible="1"/>
+                    <field name="is_requester" invisible="1"/>
+                    <field name="is_overdue" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not is_overdue">This request is overdue. Review the assigned activity and arrange the next step.</div>
+                    <div class="alert alert-info" role="status" invisible="state != 'issued'">Equipment has been handed over. The requester should confirm receipt.</div>
+                    <div class="oe_title">
+                        <span class="o_equipment_eyebrow">EQUIPMENT DESK</span>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request details">
+                            <field name="requester_id" widget="many2one_avatar_user"/>
+                            <field name="department_id"/>
+                            <field name="approver_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Equipment and timing">
+                            <field name="product_id" readonly="state != 'draft' or (id and not is_requester)" options="{'no_create': True}"/>
+                            <field name="required_date" readonly="state != 'draft' or (id and not is_requester)"/>
+                            <field name="priority" widget="priority" readonly="state != 'draft' or (id and not is_requester)"/>
+                            <field name="serial_number" invisible="not serial_number"/>
+                        </group>
+                    </group>
+                    <separator string="Business reason"/>
+                    <field name="reason" nolabel="1" class="w-100 mb-4" readonly="state != 'draft' or (id and not is_requester)" placeholder="What work will this equipment support?"/>
+                    <notebook>
+                        <page string="Handover and return" invisible="not issued_at">
+                            <group>
+                                <group string="Handover">
+                                    <field name="issued_at"/>
+                                    <field name="issued_by"/>
+                                    <field name="received_at"/>
+                                    <field name="handover_note"/>
+                                    <field name="lot_id" groups="it_equipment_request.group_officer"/>
+                                    <field name="issue_picking_id" groups="it_equipment_request.group_officer"/>
+                                </group>
+                                <group string="Return" invisible="state != 'returned'">
+                                    <field name="returned_at"/>
+                                    <field name="returned_by"/>
+                                    <field name="return_condition"/>
+                                    <field name="return_note"/>
+                                    <field name="return_picking_id" groups="it_equipment_request.group_officer"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Approval and audit">
+                            <group>
+                                <group>
+                                    <field name="submitted_at"/>
+                                    <field name="approved_at"/>
+                                    <field name="approved_by"/>
+                                    <field name="approval_hours" widget="float_time"/>
+                                </group>
+                                <group>
+                                    <field name="external_ref" invisible="not external_ref"/>
+                                    <field name="rejection_reason" invisible="state != 'rejected'"/>
+                                    <field name="create_date"/>
+                                    <field name="create_uid"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="view_request_pivot" model="ir.ui.view">
+        <field name="name">it.equipment.request.pivot</field>
+        <field name="model">it.equipment.request</field>
+        <field name="arch" type="xml">
+            <pivot string="Equipment operations" disable_linking="false">
+                <field name="department_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="approval_hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="view_request_graph" model="ir.ui.view">
+        <field name="name">it.equipment.request.graph</field>
+        <field name="model">it.equipment.request</field>
+        <field name="arch" type="xml">
+            <graph string="Equipment requests by status" type="bar">
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+    <record id="action_requests" model="ir.actions.act_window">
+        <field name="name">Equipment requests</field>
+        <field name="res_model">it.equipment.request</field>
+        <field name="view_mode">kanban,list,form,activity,pivot,graph</field>
+        <field name="search_view_id" ref="view_request_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Request the equipment you need.</p>
+            <p>Choose one device per request. Your line manager approves it, then IT arranges the handover.</p>
+        </field>
+    </record>
+    <record id="action_my_requests" model="ir.actions.act_window">
+        <field name="name">My requests</field>
+        <field name="res_model">it.equipment.request</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('requester_id', '=', uid)]</field>
+        <field name="search_view_id" ref="view_request_search"/>
+    </record>
+    <record id="action_approvals" model="ir.actions.act_window">
+        <field name="name">Waiting for my approval</field>
+        <field name="res_model">it.equipment.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('approver_id', '=', uid), ('state', '=', 'submitted')]</field>
+    </record>
+    <record id="action_operations" model="ir.actions.act_window">
+        <field name="name">Handover queue</field>
+        <field name="res_model">it.equipment.request</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('state', 'in', ['approved', 'issued', 'received'])]</field>
+    </record>
+    <record id="action_reporting" model="ir.actions.act_window">
+        <field name="name">Equipment analysis</field>
+        <field name="res_model">it.equipment.request</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="domain">[('state', '!=', 'draft')]</field>
+        <field name="context">{'pivot_measures': ['__count__']}</field>
+    </record>
+</odoo>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_equipment_wizard" model="ir.ui.view">
+        <field name="name">it.equipment.wizard.form</field>
+        <field name="model">it.equipment.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Equipment operation">
+                <group>
+                    <field name="request_id"/>
+                    <field name="operation"/>
+                    <field name="company_id" invisible="1"/>
+                    <field name="product_id" readonly="1"/>
+                    <field name="lot_id" invisible="operation != 'issue'" required="operation == 'issue'" groups="it_equipment_request.group_officer" options="{'no_create': True}"/>
+                    <field name="source_location_id" invisible="operation != 'issue'" required="operation == 'issue'" groups="it_equipment_request.group_officer" options="{'no_create': True}"/>
+                    <field name="condition" invisible="operation != 'return'" required="operation == 'return'"/>
+                    <field name="note" placeholder="Record the reason, accessories and observed condition..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

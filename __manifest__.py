@@ -3,13 +3,18 @@
  'description': 'Equipment requests with line-manager approvals, serialized '
                 'internal stock transfers, receipt confirmation, returns, PDF '
                 'handover records and an idempotent onboarding API.',
- 'version': '19.0.0.2.0',
+ 'version': '19.0.0.3.0',
  'category': 'Human Resources',
  'license': 'LGPL-3',
  'author': 'Equipment Desk',
  'depends': ['hr', 'stock', 'mail'],
  'data': ['security/equipment_security.xml',
           'security/ir.model.access.csv',
-          'data/equipment_data.xml'],
+          'data/equipment_data.xml',
+          'wizard/equipment_wizard_views.xml',
+          'views/equipment_request_views.xml',
+          'views/product_views.xml',
+          'views/equipment_menus.xml'],
+ 'assets': {'web.assets_backend': ['it_equipment_request/static/src/scss/equipment.scss']},
  'application': True,
  'installable': True}
