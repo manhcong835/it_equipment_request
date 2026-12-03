@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="report_handover" model="ir.actions.report">
+        <field name="name">Equipment handover record</field>
+        <field name="model">it.equipment.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">it_equipment_request.report_equipment_document</field>
+        <field name="report_file">it_equipment_request.report_equipment_document</field>
+        <field name="binding_model_id" ref="model_it_equipment_request"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'Equipment - %s' % object.name.replace('/', '-')</field>
+    </record>
+    <template id="report_equipment_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Equipment handover record</h2>
+                        <p class="text-muted">Reference: <span t-field="o.name"/></p>
+                        <div t-if="not o.issued_at" class="alert alert-warning">PREVIEW - Equipment has not been handed over.</div>
+                        <table class="table table-bordered mt-4">
+                            <tr><th>Requester</th><td><span t-field="o.requester_id.name"/></td><th>Department</th><td><span t-field="o.department_id.name"/></td></tr>
+                            <tr><th>Equipment</th><td><span t-field="o.product_id.display_name"/></td><th>Serial number</th><td><span t-field="o.serial_number"/></td></tr>
+                            <tr><th>Approved by</th><td><span t-field="o.approved_by.name"/></td><th>Approved at</th><td><span t-field="o.approved_at"/></td></tr>
+                            <tr><th>Handed over by</th><td><span t-field="o.issued_by.name"/></td><th>Handed over at</th><td><span t-field="o.issued_at"/></td></tr>
+                            <tr><th>Receipt confirmed</th><td colspan="3"><span t-if="o.received_at" t-field="o.received_at"/><span t-else="">Not confirmed in the system</span></td></tr>
+                        </table>
+                        <h5>Business reason</h5><p style="white-space: pre-wrap" t-field="o.reason"/>
+                        <h5>Handover notes and accessories</h5><p style="white-space: pre-wrap" t-field="o.handover_note"/>
+                        <t t-if="o.returned_at">
+                            <h4 class="mt-4">Return record</h4>
+                            <p>Recovered by <span t-field="o.returned_by.name"/> on <span t-field="o.returned_at"/>.</p>
+                            <p>Condition: <span t-field="o.return_condition"/></p>
+                            <p style="white-space: pre-wrap" t-field="o.return_note"/>
+                        </t>
+                        <p class="mt-4">The equipment remains company property. The recipient is responsible for its safekeeping and returning it when required.</p>
+                        <div class="row mt-5 text-center">
+                            <div class="col-6"><strong>IT representative</strong><p>Signature and full name</p></div>
+                            <div class="col-6"><strong>Recipient</strong><p>Signature and full name</p></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
